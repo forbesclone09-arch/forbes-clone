@@ -30,7 +30,7 @@ export const Route = createFileRoute("/")({
     const { data, error } = await supabase
       .from("articles")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("published_at", { ascending: false });
     
     const activeData = (data || []).filter((row: any) => !row.deleted_at);
     

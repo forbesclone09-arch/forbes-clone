@@ -26,9 +26,19 @@ import {
   X,
   Trash2,
   RotateCcw,
+  Calendar,
 } from "lucide-react";
 import { navCategories, siteName } from "@/data/content";
 import { supabase } from "@/lib/supabase";
+
+function toDateInputValue(isoOrDate?: string | null): string {
+  const parsed = isoOrDate ? new Date(isoOrDate) : new Date();
+  const date = isNaN(parsed.getTime()) ? new Date() : parsed;
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 export function Editor({ 
   initialArticle, 
@@ -48,6 +58,8 @@ export function Editor({
   const [title, setTitle] = useState(initialArticle?.title || "");
   const [excerpt, setExcerpt] = useState(initialArticle?.deck || "");
   const [category, setCategory] = useState(initialArticle?.category || "Business");
+  const initialPublishDate = toDateInputValue(initialArticle?.published_at);
+  const [publishDate, setPublishDate] = useState<string>(initialPublishDate);
   // Handle content body safely whether array, string, or undefined
   const initialBodyText = initialArticle?.body 
     ? Array.isArray(initialArticle.body)
@@ -420,6 +432,18 @@ export async function initializeComputeSovereignty(region: "eu-central") {
     const authorId = initialArticle?.author_id || (isNew ? session?.user?.id : null);
     const authorEmail = initialArticle?.author_email || (isNew ? session?.user?.email : null);
 
+    const todayDate = toDateInputValue(null);
+    let resolvedPublishedAt: string;
+    if (!publishDate) {
+      resolvedPublishedAt = initialArticle?.published_at || new Date().toISOString();
+    } else if (!isNew && initialArticle?.published_at && publishDate === initialPublishDate) {
+      resolvedPublishedAt = initialArticle.published_at;
+    } else if (isNew && publishDate === todayDate) {
+      resolvedPublishedAt = new Date().toISOString();
+    } else {
+      resolvedPublishedAt = `${publishDate}T12:00:00.000Z`;
+    }
+
     const articleData: any = {
       slug,
       title: trimmedTitle,
@@ -430,7 +454,7 @@ export async function initializeComputeSovereignty(region: "eu-central") {
       image_alt: trimmedTitle || "Article Image",
       author: authorName,
       read_time: readTimeCalc,
-      published_at: initialArticle?.published_at || new Date().toISOString(),
+      published_at: resolvedPublishedAt,
       is_premium: false,
       author_id: authorId,
       author_email: authorEmail,
@@ -763,6 +787,32 @@ export async function initializeComputeSovereignty(region: "eu-central") {
                 + Create a new category...
               </option>
             </select>
+          </label>
+          <label className="mt-4 block text-[0.8rem] font-semibold">
+            <span className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 text-ink-soft" aria-hidden="true" />
+                Publish Date
+              </span>
+              {publishDate !== toDateInputValue(null) && (
+                <button
+                  type="button"
+                  onClick={() => setPublishDate(toDateInputValue(null))}
+                  className="text-[0.7rem] font-semibold text-brand hover:underline cursor-pointer"
+                >
+                  Reset to today
+                </button>
+              )}
+            </span>
+            <input
+              type="date"
+              value={publishDate}
+              onChange={(e) => setPublishDate(e.target.value)}
+              className="mt-2 w-full border border-rule bg-background px-3 py-2.5 font-normal outline-none focus:border-foreground"
+            />
+            <span className="mt-1.5 block text-[0.72rem] font-normal text-ink-soft">
+              Set a past date to backdate this story.
+            </span>
           </label>
           <div className="mt-5 grid grid-cols-2 gap-2">
             <button

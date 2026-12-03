@@ -19,7 +19,7 @@ export const Route = createFileRoute("/category/$category")({
       .from("articles")
       .select("*")
       .ilike("category", match)
-      .order("created_at", { ascending: false });
+      .order("published_at", { ascending: false });
 
     const activeRows = (rows || []).filter((row: any) => !row.deleted_at);
 
