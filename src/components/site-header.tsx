@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useLocation } from "@tanstack/react-router";
-import { ArrowRight, Bell, ChevronDown, Menu, Search, Settings2, X, LayoutDashboard, LogOut } from "lucide-react";
+import { Link, useLocation } from "@tanstack/react-router";
+import { ArrowRight, Menu, Search, X } from "lucide-react";
 
 import { allArticles, briefingItems, featuredArticle, mostRead, navCategories, recentArticles, siteName, type Article, type CategoryName } from "@/data/content";
 import { Button } from "@/components/ui/button";
@@ -24,13 +24,9 @@ function Wordmark() {
 }
 
 export function SiteHeader() {
-  const navigate = useNavigate();
   const location = useLocation();
   const isDashboard = location.pathname.startsWith("/dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const [accountTab, setAccountTab] = useState<"account" | "notifications" | "settings">("account");
-  const [accountSection, setAccountSection] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [session, setSession] = useState<any>(null);
 
@@ -47,28 +43,22 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    if (!menuOpen && !accountOpen) return;
+    if (!menuOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") { setMenuOpen(false); setAccountOpen(false); }
+      if (event.key === "Escape") { setMenuOpen(false); }
     }
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [menuOpen, accountOpen]);
+  }, [menuOpen]);
 
   const closeMenu = () => {
     setMenuOpen(false);
     setSearch("");
-  };
-
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    setAccountOpen(false);
-    navigate({ to: "/" });
   };
 
   const query = search.trim().toLowerCase();
@@ -123,7 +113,7 @@ export function SiteHeader() {
             type="button"
             variant="ghost"
             size="icon"
-            onClick={() => { setAccountOpen(false); menuOpen ? closeMenu() : setMenuOpen(true); }}
+            onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
             aria-expanded={menuOpen}
             aria-controls="site-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -140,12 +130,9 @@ export function SiteHeader() {
           <div className="justify-self-center text-background"><Wordmark /></div>
 
           <div className="flex items-center gap-2 justify-self-end sm:gap-5">
-            {!isDashboard && !session && <Link to="/signup" onClick={() => setAccountOpen(false)} className="hidden text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Sign up</Link>}
-            {!isDashboard && !session && <Link to="/contact" onClick={() => setAccountOpen(false)} className="hidden bg-brand px-4 py-2.5 text-[0.78rem] font-semibold text-brand-foreground hover:bg-brand/85 sm:inline-flex">Subscribe</Link>}
-            {!isDashboard && session && <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="hidden text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Dashboard</Link>}
-            <Button type="button" variant="ghost" onClick={() => { closeMenu(); setAccountOpen((open) => !open); }} aria-expanded={accountOpen} aria-controls="account-panel" aria-label="Open account panel" className="h-9 gap-2 rounded-full border border-background/20 bg-background/10 px-2 text-background hover:bg-background/20 hover:text-background">
-              <span className="grid size-6 place-items-center rounded-full bg-foreground font-display text-base font-semibold text-background ring-1 ring-background/40">{session ? session.user.email?.[0].toUpperCase() : 'F'}</span><ChevronDown className="size-3" aria-hidden="true" />
-            </Button>
+            {!isDashboard && !session && <Link to="/signup" className="hidden text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Sign up</Link>}
+            {!isDashboard && !session && <Link to="/contact" className="hidden bg-brand px-4 py-2.5 text-[0.78rem] font-semibold text-brand-foreground hover:bg-brand/85 sm:inline-flex">Subscribe</Link>}
+            {!isDashboard && session && <Link to="/dashboard" className="hidden text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Dashboard</Link>}
           </div>
         </div>
       </div>
@@ -240,59 +227,6 @@ export function SiteHeader() {
             )}
           </div>
         </div>
-      )}
-      {accountOpen && (
-        <>
-          <div className="fixed inset-0 top-[64px] bg-foreground/35" onClick={() => setAccountOpen(false)} aria-hidden="true" />
-          <aside id="account-panel" aria-label="Account panel" className="fixed bottom-0 right-0 top-0 z-[60] w-full max-w-[440px] overflow-y-auto bg-foreground px-7 pb-10 text-background sm:px-9">
-            <div className="flex h-[68px] items-center justify-between">
-              <img src={logoWhite} alt={siteName} className="h-7 w-auto object-contain" />
-              <Button type="button" variant="ghost" size="icon" onClick={() => setAccountOpen(false)} aria-label="Close account panel" className="size-8 rounded-full bg-background/10 text-background hover:bg-background/20 hover:text-background"><X className="size-4" /></Button>
-            </div>
-            <div role="tablist" aria-label="Account views" className="flex items-stretch gap-4 border-b border-background/20 sm:gap-6">
-              <Button type="button" role="tab" aria-selected={accountTab === "account"} onClick={() => setAccountTab("account")} variant="ghost" className={`h-12 rounded-none border-b-2 px-1 text-sm font-semibold hover:bg-transparent hover:text-background ${accountTab === "account" ? "border-background text-background" : "border-transparent text-background/75"}`}>My Account</Button>
-              <Button type="button" role="tab" aria-selected={accountTab === "notifications"} onClick={() => setAccountTab("notifications")} variant="ghost" className={`h-12 rounded-none border-b-2 px-1 text-sm font-semibold hover:bg-transparent hover:text-background ${accountTab === "notifications" ? "border-background text-background" : "border-transparent text-background/75"}`}>Notifications</Button>
-              <Button type="button" role="tab" aria-selected={accountTab === "settings"} onClick={() => setAccountTab("settings")} variant="ghost" aria-label="Settings" title="Settings" className={`h-12 rounded-none border-b-2 px-1 hover:bg-transparent hover:text-background ${accountTab === "settings" ? "border-background text-background" : "border-transparent text-background/75"}`}><Settings2 className="size-4" /></Button>
-            </div>
-            {accountTab === "account" ? (
-              <div className="pt-2">
-                {session ? (
-                  <>
-                    <p className="mb-4 pt-4 text-sm font-semibold text-background/90">{session.user.email}</p>
-                    <Link
-                      to="/dashboard"
-                      onClick={() => setAccountOpen(false)}
-                      className="group flex items-center gap-3 border-b border-background/20 py-4 text-sm font-semibold text-background hover:text-brand"
-                    >
-                      <LayoutDashboard className="size-4" /> Go to Dashboard
-                    </Link>
-                    <button
-                      onClick={handleSignOut}
-                      className="group flex w-full items-center gap-3 border-b border-background/20 py-4 text-left text-sm font-semibold text-background hover:text-brand"
-                    >
-                      <LogOut className="size-4" /> Sign Out
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    {(["For You", "Newsletters", "Reading List"] as const).map((section) => (
-                      <div key={section} className="border-b border-background/20">
-                        <Button variant="ghost" type="button" aria-expanded={accountSection === section} onClick={() => setAccountSection(accountSection === section ? null : section)} className="flex h-[72px] w-full justify-between rounded-none px-0 text-left text-sm font-semibold text-background hover:bg-transparent hover:text-background">{section}<ChevronDown className={`size-4 transition-transform ${accountSection === section ? "rotate-180" : ""}`} /></Button>
-                        {accountSection === section && <p className="pb-5 text-sm leading-relaxed text-background/65">{section === "For You" ? "Your personalized stories will appear here when you sign in." : section === "Newsletters" ? "Sign in to see the newsletters you follow." : "Sign in to see your saved stories."}</p>}
-                      </div>
-                    ))}
-                    <p className="mt-7 text-sm text-background/90">Follow curated desks and newsletters by subscribing below.</p>
-                    <p className="mt-2 text-sm text-background/90"><Link to="/contact" onClick={() => setAccountOpen(false)} className="font-semibold underline underline-offset-2 hover:text-brand">Subscribe to Newsletter</Link></p>
-                  </>
-                )}
-              </div>
-            ) : accountTab === "notifications" ? (
-              <div className="pt-9"><Bell className="size-5 text-background/70" aria-hidden="true" /><h2 className="mt-4 text-base font-semibold">Notifications</h2><p className="mt-2 text-sm leading-relaxed text-background/65">{session ? "You have no new notifications." : "Subscribe to receive editorial alerts."}</p></div>
-            ) : (
-              <div className="pt-9"><h2 className="text-base font-semibold">Account settings</h2><p className="mt-2 text-sm leading-relaxed text-background/65">{session ? "Manage your account preferences here." : "Subscriber preferences are available for newsletter members."}</p></div>
-            )}
-          </aside>
-        </>
       )}
     </header>
   );
