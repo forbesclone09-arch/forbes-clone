@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 
 import { siteName, type CategoryName } from "@/data/content";
 import logoWhite from "@/assets/forbes-logo-white.png";
@@ -28,14 +27,6 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { label: "Innovation", category: "Tech" },
     ],
   },
-];
-
-const socials = [
-  { label: "Facebook", href: "https://www.facebook.com", Icon: Facebook },
-  { label: "LinkedIn", href: "https://www.linkedin.com", Icon: Linkedin },
-  { label: "Instagram", href: "https://www.instagram.com", Icon: Instagram },
-  { label: "X", href: "https://x.com", Icon: Twitter },
-  { label: "YouTube", href: "https://www.youtube.com", Icon: Youtube },
 ];
 
 const linkClass = "link-underline inline-block pb-0.5 text-[0.92rem] text-background/85 transition-colors hover:text-brand";
@@ -112,35 +103,20 @@ export function SiteFooter() {
             )}
           </div>
 
-          <div className="flex flex-col justify-between gap-12 lg:col-span-6">
-            <nav aria-label="Footer" className="grid grid-cols-2 gap-10">
-              {columns.map((col) => (
-                <div key={col.title}>
-                  <h2 className="font-display text-lg font-medium">{col.title}</h2>
-                  <ul className="mt-4 space-y-2">
-                    {col.links.map((link) => (
-                      <li key={link.label}>
-                        <FooterNavLink link={link} />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </nav>
-
-            <div>
-              <h2 className="font-display text-lg font-medium">Social</h2>
-              <ul className="mt-4 flex gap-5">
-                {socials.map(({ label, href, Icon }) => (
-                  <li key={label}>
-                    <a href={href} target="_blank" rel="noreferrer" aria-label={label} className="inline-flex text-background/85 transition-all duration-200 hover:-translate-y-0.5 hover:text-brand">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-10 lg:col-span-6">
+            {columns.map((col) => (
+              <div key={col.title}>
+                <h2 className="font-display text-lg font-medium">{col.title}</h2>
+                <ul className="mt-4 space-y-2">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      <FooterNavLink link={link} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
 
         <div className="mt-16 border-t border-background/25 pt-5 text-xs text-background/70">
