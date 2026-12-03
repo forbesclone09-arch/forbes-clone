@@ -68,7 +68,7 @@
 }
 
 @theme {
-  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Graphik", "Work Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Merriweather", Georgia, serif;
 }
 
