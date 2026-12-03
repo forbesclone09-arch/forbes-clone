@@ -131,7 +131,7 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2 justify-self-end sm:gap-5">
             {!isDashboard && !session && <Link to="/signup" className="hidden text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Sign up</Link>}
-            {!isDashboard && !session && <Link to="/contact" className="hidden bg-brand px-4 py-2.5 text-[0.78rem] font-semibold text-brand-foreground hover:bg-brand/85 sm:inline-flex">Subscribe</Link>}
+            {!isDashboard && !session && <a href="#newsletter" className="hidden bg-brand px-4 py-2.5 text-[0.78rem] font-semibold text-brand-foreground hover:bg-brand/85 sm:inline-flex">Subscribe</a>}
             {!isDashboard && session && <Link to="/dashboard" className="hidden text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Dashboard</Link>}
           </div>
         </div>
@@ -171,12 +171,11 @@ export function SiteHeader() {
                   className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-soft"
                 />
               </label>
-              <div className="flex flex-wrap gap-5 text-xs font-semibold text-background/75">
-                <Link to="/about" onClick={closeMenu} className="hover:text-brand">About Us</Link>
-                <Link to="/contact" onClick={closeMenu} className="hover:text-brand">Contact</Link>
-                <Link to="/privacy" onClick={closeMenu} className="hover:text-brand">Privacy Policy</Link>
-                {!isDashboard && !session && <Link to="/signup" onClick={closeMenu} className="hover:text-brand">Sign up</Link>}
-              </div>
+              {!isDashboard && !session && (
+                <div className="flex flex-wrap gap-5 text-xs font-semibold text-background/75">
+                  <Link to="/signup" onClick={closeMenu} className="hover:text-brand">Sign up</Link>
+                </div>
+              )}
             </div>
 
             {query ? (
