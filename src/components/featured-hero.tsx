@@ -65,9 +65,9 @@ export function FeaturedHero({ article }: { article?: Article } = {}) {
                 <Link
                   to="/article/$slug"
                   params={{ slug: active.slug }}
-                  className="transition-colors hover:text-zinc-200"
+                  className="group transition-colors hover:text-zinc-200"
                 >
-                  {active.title}
+                  <span className="headline-link">{active.title}</span>
                 </Link>
               </h1>
 
@@ -164,9 +164,9 @@ export function FeaturedHero({ article }: { article?: Article } = {}) {
               <Link
                 to="/article/$slug"
                 params={{ slug: active.slug }}
-                className="transition-colors hover:text-hero-ink-soft"
+                className="group transition-colors hover:text-hero-ink-soft"
               >
-                {active.title}
+                <span className="headline-link">{active.title}</span>
               </Link>
             </h1>
 

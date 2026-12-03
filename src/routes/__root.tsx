@@ -109,16 +109,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "preconnect",
-        href: "https://fonts.cdnfonts.com",
+        href: "https://api.fontshare.com",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preconnect",
+        href: "https://cdn.fontshare.com",
         crossOrigin: "anonymous",
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400..900;1,400..700&family=Work+Sans:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap",
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.cdnfonts.com/css/graphik",
+        href: "https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap",
       },
     ],
   }),

@@ -38,7 +38,7 @@ const socials = [
   { label: "YouTube", href: "https://www.youtube.com", Icon: Youtube },
 ];
 
-const linkClass = "text-[0.92rem] text-background/85 transition-colors hover:text-brand";
+const linkClass = "link-underline inline-block pb-0.5 text-[0.92rem] text-background/85 transition-colors hover:text-brand";
 const inputClass =
   "mt-2 h-10 w-full border border-background/80 bg-transparent px-3 text-sm text-background outline-none focus:border-brand";
 
@@ -133,7 +133,7 @@ export function SiteFooter() {
               <ul className="mt-4 flex gap-5">
                 {socials.map(({ label, href, Icon }) => (
                   <li key={label}>
-                    <a href={href} target="_blank" rel="noreferrer" aria-label={label} className="text-background/85 transition-colors hover:text-brand">
+                    <a href={href} target="_blank" rel="noreferrer" aria-label={label} className="inline-flex text-background/85 transition-all duration-200 hover:-translate-y-0.5 hover:text-brand">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </a>
                   </li>

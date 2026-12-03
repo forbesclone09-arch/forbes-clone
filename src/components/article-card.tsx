@@ -106,7 +106,7 @@ export function ArticleCard({ article }: ArticleCardProps) {
         >
           <CategoryKicker category={article.category} />
           <h3 className="headline mt-2 text-[1.2rem] text-foreground transition-colors group-hover:text-brand sm:text-[1.32rem]">
-            {article.title}
+            <span className="headline-link">{article.title}</span>
           </h3>
           <p className="mt-2 line-clamp-2 text-[0.875rem] leading-relaxed text-ink-soft">
             {article.deck}
@@ -144,7 +144,7 @@ export function ArticleRow({ article }: { article: Article }) {
         <CategoryKicker category={article.category} />
         <Link to="/article/$slug" params={{ slug: article.slug }}>
           <h3 className="headline mt-1.5 text-[1.05rem] text-foreground transition-colors group-hover:text-brand">
-            {article.title}
+            <span className="headline-link">{article.title}</span>
           </h3>
         </Link>
         <div className="mt-2">

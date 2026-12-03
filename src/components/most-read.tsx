@@ -35,7 +35,7 @@ export function MostRead({ articles }: { articles?: Article[] } = {}) {
               <span className="min-w-0">
                 <span className="kicker block">{item.category}</span>
                 <span className="headline mt-1.5 block text-[1.02rem] text-foreground transition-colors group-hover:text-brand">
-                  {item.title}
+                  <span className="headline-link">{item.title}</span>
                 </span>
                 <span className="mt-1.5 block text-[0.72rem] text-ink-soft">
                   {item.readTime} min read

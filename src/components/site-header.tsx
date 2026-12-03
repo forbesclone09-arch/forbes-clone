@@ -78,7 +78,7 @@ export function SiteHeader() {
         onClick={closeMenu}
         className="block py-1 text-[0.82rem] leading-snug text-background/85 transition-colors hover:text-brand focus-visible:text-brand"
       >
-        {article.title}
+        <span className="link-underline">{article.title}</span>
       </Link>
     );
   }
@@ -92,7 +92,7 @@ export function SiteHeader() {
           onClick={closeMenu}
           className="group mb-4 inline-flex items-center gap-2 text-base font-semibold text-background hover:text-brand"
         >
-          {category} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          <span className="link-underline">{category}</span> <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
         </Link>
         <div className="space-y-2">
           {allArticles.filter((article) => article.category === category).map((article) => (
@@ -123,16 +123,16 @@ export function SiteHeader() {
           </Button>
           <nav className="hidden items-center gap-5 lg:flex" aria-label="Categories">
             {!isDashboard && navCategories.map((category) => (
-              <Link key={category} to="/category/$category" params={{ category: category.toLowerCase().replace(/\s+/g, "-") }} onClick={closeMenu} className="text-[0.7rem] font-semibold uppercase text-background/80 hover:text-background">{category}</Link>
+              <Link key={category} to="/category/$category" params={{ category: category.toLowerCase().replace(/\s+/g, "-") }} onClick={closeMenu} className="link-underline py-0.5 text-[0.7rem] font-semibold uppercase text-background/80 hover:text-background">{category}</Link>
             ))}
           </nav>
           </div>
           <div className="justify-self-center text-background"><Wordmark /></div>
 
           <div className="flex items-center gap-2 justify-self-end sm:gap-5">
-            {!isDashboard && !session && <Link to="/signup" className="hidden text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Sign up</Link>}
-            {!isDashboard && !session && <a href="#newsletter" className="hidden bg-brand px-4 py-2.5 text-[0.78rem] font-semibold text-brand-foreground hover:bg-brand/85 sm:inline-flex">Subscribe</a>}
-            {!isDashboard && session && <Link to="/dashboard" className="hidden text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Dashboard</Link>}
+            {!isDashboard && !session && <Link to="/signup" className="link-underline hidden py-0.5 text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Sign up</Link>}
+            {!isDashboard && !session && <a href="#newsletter" className="hidden bg-brand px-4 py-2.5 text-[0.78rem] font-semibold text-brand-foreground transition-colors hover:bg-brand/85 sm:inline-flex">Subscribe</a>}
+            {!isDashboard && session && <Link to="/dashboard" className="link-underline hidden py-0.5 text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Dashboard</Link>}
           </div>
         </div>
       </div>
@@ -145,11 +145,11 @@ export function SiteHeader() {
               key={item.slug}
               to="/article/$slug"
               params={{ slug: item.slug }}
-              className="flex min-w-0 items-baseline gap-2.5"
+              className="group flex min-w-0 items-baseline gap-2.5"
             >
               <span className="kicker shrink-0">{item.label}</span>
-              <span className="truncate text-[0.8rem] text-ink-soft transition-colors hover:text-foreground">
-                {item.title}
+              <span className="truncate text-[0.8rem] text-ink-soft transition-colors group-hover:text-foreground">
+                <span className="headline-link">{item.title}</span>
               </span>
             </Link>
           ))}
