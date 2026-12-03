@@ -83,12 +83,12 @@ function SignupPage() {
       )}
       {done && !error && (
         <AuthNotice>
-          Account created! Your author application is now awaiting administrator approval. Once approved, you can <Link to="/login" className={authLinkClass}>Sign in</Link> to access your contributor dashboard.
+          Account created! Your author application is now awaiting administrator approval. Once approved, you can <Link to="/author-login" className={authLinkClass}>Sign in</Link> to access your contributor dashboard.
         </AuthNotice>
       )}
       <div className="mt-9 border-t border-rule pt-6 text-[0.88rem] text-ink-soft">
         Already have an account?{" "}
-        <Link to="/login" className={authLinkClass}>
+        <Link to="/author-login" className={authLinkClass}>
           Sign in
         </Link>
         .
