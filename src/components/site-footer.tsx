@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
 
 import { siteName, type CategoryName } from "@/data/content";
 import logoWhite from "@/assets/forbes-logo-white.png";
@@ -30,8 +31,6 @@ const columns: { title: string; links: FooterLink[] }[] = [
 ];
 
 const linkClass = "link-underline inline-block pb-0.5 text-[0.92rem] text-background/85 transition-colors hover:text-brand";
-const inputClass =
-  "mt-2 h-10 w-full border border-background/80 bg-transparent px-3 text-sm text-background outline-none focus:border-brand";
 
 function FooterNavLink({ link }: { link: FooterLink }) {
   if ("category" in link) {
@@ -49,17 +48,20 @@ function FooterNavLink({ link }: { link: FooterLink }) {
 }
 
 export function SiteFooter() {
-  const [done, setDone] = useState(false);
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    setDone(true);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    Sections: true,
+    Explore: false,
+  });
+
+  const toggleSection = (title: string) => {
+    setOpenSections((prev) => ({ ...prev, [title]: !prev[title] }));
   };
 
   return (
     <footer className="mt-20 bg-foreground text-background">
-      <div className="mx-auto w-full max-w-[1240px] px-5 pt-16 pb-8 sm:px-8">
-        <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-2">
+      <div className="mx-auto w-full max-w-[1240px] px-5 pt-14 pb-8 sm:px-8">
+        <div className="grid gap-10 md:grid-cols-12 md:gap-12">
+          <div className="md:col-span-4">
             <Link to="/" className="group inline-block" aria-label={`${siteName} home`}>
               <img
                 src={logoWhite}
@@ -69,57 +71,60 @@ export function SiteFooter() {
             </Link>
           </div>
 
-          <div id="newsletter" className="lg:col-span-4">
-            <p className="text-[0.95rem] font-medium">The best of {siteName}, delivered to your inbox</p>
-            {done ? (
-              <p className="mt-6 border border-background/40 p-4 text-sm text-background/85">
-                Thanks — this is a demo, so no email was saved or sent.
-              </p>
-            ) : (
-              <form onSubmit={onSubmit} className="mt-5 max-w-sm space-y-4">
-                <label className="block text-xs font-semibold">
-                  Email*
-                  <input type="email" required className={inputClass} />
-                </label>
-                <label className="block text-xs font-semibold">
-                  First name*
-                  <input required className={inputClass} />
-                </label>
-                <label className="block text-xs font-semibold">
-                  Last name*
-                  <input required className={inputClass} />
-                </label>
-                <label className="flex items-start gap-2 text-xs text-background/85">
-                  <input type="checkbox" required className="mt-0.5 accent-brand" />
-                  <span>I accept {siteName}&apos;s Privacy Policy</span>
-                </label>
-                <button
-                  type="submit"
-                  className="border border-background px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-background hover:text-foreground"
-                >
-                  Subscribe
-                </button>
-              </form>
-            )}
-          </div>
+          <nav aria-label="Footer" className="md:col-span-8">
+            {/* Mobile accordion: Sections & Explore */}
+            <div className="border-t border-background/20 md:hidden">
+              {columns.map((col) => {
+                const isOpen = !!openSections[col.title];
+                return (
+                  <div key={col.title} className="border-b border-background/20">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => toggleSection(col.title)}
+                      className="flex w-full items-center justify-between py-4 text-left cursor-pointer"
+                    >
+                      <span className="font-display text-lg font-medium text-background">
+                        {col.title}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 text-background/75 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isOpen && (
+                      <ul className="space-y-2.5 pb-5">
+                        {col.links.map((link) => (
+                          <li key={link.label}>
+                            <FooterNavLink link={link} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-10 lg:col-span-6">
-            {columns.map((col) => (
-              <div key={col.title}>
-                <h2 className="font-display text-lg font-medium">{col.title}</h2>
-                <ul className="mt-4 space-y-2">
-                  {col.links.map((link) => (
-                    <li key={link.label}>
-                      <FooterNavLink link={link} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {/* Desktop columns: Sections & Explore */}
+            <div className="hidden md:grid md:grid-cols-2 md:gap-12">
+              {columns.map((col) => (
+                <div key={col.title}>
+                  <h2 className="font-display text-lg font-medium">{col.title}</h2>
+                  <ul className="mt-4 space-y-2">
+                    {col.links.map((link) => (
+                      <li key={link.label}>
+                        <FooterNavLink link={link} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </nav>
         </div>
 
-        <div className="mt-16 border-t border-background/25 pt-5 text-xs text-background/70">
+        <div className="mt-14 border-t border-background/25 pt-5 text-xs text-background/70">
           <p>&copy; {new Date().getFullYear()} {siteName} Media Group. All rights reserved.</p>
         </div>
       </div>

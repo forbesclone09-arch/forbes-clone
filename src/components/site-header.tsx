@@ -131,7 +131,6 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2 justify-self-end sm:gap-5">
             {!isDashboard && !session && <Link to="/signup" className="link-underline hidden py-0.5 text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Sign up</Link>}
-            {!isDashboard && !session && <a href="#newsletter" className="hidden bg-brand px-4 py-2.5 text-[0.78rem] font-semibold text-brand-foreground transition-colors hover:bg-brand/85 sm:inline-flex">Subscribe</a>}
             {!isDashboard && session && <Link to="/dashboard" className="link-underline hidden py-0.5 text-[0.78rem] font-semibold text-background/85 hover:text-background lg:inline-flex">Dashboard</Link>}
           </div>
         </div>
