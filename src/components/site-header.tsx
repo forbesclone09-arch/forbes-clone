@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ArrowRight, Menu, Search, X } from "lucide-react";
 
-import { allArticles, briefingItems, featuredArticle, mostRead, navCategories, recentArticles, siteName, type Article, type CategoryName } from "@/data/content";
+import { allArticles, briefingItems, featuredArticle, mostRead, navCategories, recentArticles, siteName, slugifyCategory, type Article, type CategoryName } from "@/data/content";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import logoWhite from "@/assets/forbes-logo-white.png";
@@ -73,8 +73,8 @@ export function SiteHeader() {
   function MenuArticleLink({ article }: { article: Article }) {
     return (
       <Link
-        to="/article/$slug"
-        params={{ slug: article.slug }}
+        to="/$category/$slug"
+        params={{ category: slugifyCategory(article.category), slug: article.slug }}
         onClick={closeMenu}
         className="block py-1 text-[0.82rem] leading-snug text-background/85 transition-colors hover:text-brand focus-visible:text-brand"
       >
@@ -142,8 +142,8 @@ export function SiteHeader() {
           {briefingItems.map((item) => (
             <Link
               key={item.slug}
-              to="/article/$slug"
-              params={{ slug: item.slug }}
+              to="/$category/$slug"
+              params={{ category: slugifyCategory(item.label), slug: item.slug }}
               className="group flex min-w-0 items-baseline gap-2.5"
             >
               <span className="kicker shrink-0">{item.label}</span>
@@ -205,7 +205,7 @@ export function SiteHeader() {
                 </nav>
                 <aside className="border-t border-background/20 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
                   <h2 className="mb-4 text-base font-semibold">Editor&apos;s pick</h2>
-                  <Link to="/article/$slug" params={{ slug: featuredArticle.slug }} onClick={closeMenu} className="group block">
+                  <Link to="/$category/$slug" params={{ category: slugifyCategory(featuredArticle.category), slug: featuredArticle.slug }} onClick={closeMenu} className="group block">
                     <img src={featuredArticle.image} alt="" className="aspect-[3/2] w-full object-cover" />
                     <span className="mt-4 block text-[0.68rem] font-semibold uppercase text-brand">{featuredArticle.category}</span>
                     <span className="mt-2 block font-display text-xl font-semibold leading-tight group-hover:text-brand">{featuredArticle.title}</span>
@@ -214,7 +214,7 @@ export function SiteHeader() {
                   <div className="mt-6 border-t border-background/20 pt-5">
                     <h2 className="mb-3 text-base font-semibold">Most Read</h2>
                     {mostRead.slice(0, 3).map((item) => (
-                      <Link key={item.rank} to="/article/$slug" params={{ slug: item.slug }} onClick={closeMenu} className="flex gap-3 border-b border-background/15 py-2.5 text-[0.8rem] leading-snug text-background/85 hover:text-brand">
+                      <Link key={item.rank} to="/$category/$slug" params={{ category: slugifyCategory(item.category), slug: item.slug }} onClick={closeMenu} className="flex gap-3 border-b border-background/15 py-2.5 text-[0.8rem] leading-snug text-background/85 hover:text-brand">
                         <span className="font-display text-lg text-background/45">{String(item.rank).padStart(2, "0")}</span>
                         <span>{item.title}</span>
                       </Link>

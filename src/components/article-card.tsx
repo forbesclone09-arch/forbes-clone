@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Clock, BookOpen } from "lucide-react";
 
-import type { Article } from "@/data/content";
+import { slugifyCategory, type Article } from "@/data/content";
 import { cn } from "@/lib/utils";
 
 export function CategoryKicker({
@@ -65,8 +65,8 @@ export function ArticleCard({ article }: ArticleCardProps) {
   return (
     <article className="group flex flex-col">
       <Link
-        to="/article/$slug"
-        params={{ slug: article.slug }}
+        to="/$category/$slug"
+        params={{ category: slugifyCategory(article.category), slug: article.slug }}
         className={cn(
           "relative block overflow-hidden transition-all duration-300",
           isCoverStyle
@@ -100,8 +100,8 @@ export function ArticleCard({ article }: ArticleCardProps) {
 
       <div className="flex flex-1 flex-col pt-4">
         <Link
-          to="/article/$slug"
-          params={{ slug: article.slug }}
+          to="/$category/$slug"
+          params={{ category: slugifyCategory(article.category), slug: article.slug }}
           className="flex flex-1 flex-col"
         >
           <CategoryKicker category={article.category} />
@@ -142,7 +142,7 @@ export function ArticleRow({ article }: { article: Article }) {
     <article className="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b border-rule py-5 last:border-b-0">
       <div className="min-w-0">
         <CategoryKicker category={article.category} />
-        <Link to="/article/$slug" params={{ slug: article.slug }}>
+        <Link to="/$category/$slug" params={{ category: slugifyCategory(article.category), slug: article.slug }}>
           <h3 className="headline mt-1.5 text-[1.05rem] text-foreground transition-colors group-hover:text-brand">
             <span className="headline-link">{article.title}</span>
           </h3>
@@ -152,8 +152,8 @@ export function ArticleRow({ article }: { article: Article }) {
         </div>
       </div>
       <Link
-        to="/article/$slug"
-        params={{ slug: article.slug }}
+        to="/$category/$slug"
+        params={{ category: slugifyCategory(article.category), slug: article.slug }}
         tabIndex={-1}
         className={cn(
           "block overflow-hidden transition-all",

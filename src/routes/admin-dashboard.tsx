@@ -21,7 +21,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-import { navCategories, siteName } from "@/data/content";
+import { navCategories, siteName, slugifyCategory } from "@/data/content";
 import { supabase } from "@/lib/supabase";
 import logoWhite from "@/assets/forbes-logo-white.png";
 import {
@@ -742,8 +742,8 @@ function AdminDashboardPage() {
                               )}
                             </div>
                             <Link
-                              to="/article/$slug"
-                              params={{ slug: article.slug || "unknown" }}
+                              to="/$category/$slug"
+                              params={{ category: slugifyCategory(article.category), slug: article.slug || "unknown" }}
                               className="mt-1 block font-display text-[1.05rem] sm:text-[1.1rem] leading-snug hover:text-red-600 line-clamp-2 text-foreground font-semibold"
                             >
                               {article.title || "Untitled Story"}
@@ -772,8 +772,8 @@ function AdminDashboardPage() {
 
                           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                             <Link
-                              to="/article/$slug"
-                              params={{ slug: article.slug || "unknown" }}
+                              to="/$category/$slug"
+                              params={{ category: slugifyCategory(article.category), slug: article.slug || "unknown" }}
                               className="inline-flex items-center gap-1 font-semibold text-zinc-600 hover:text-zinc-950 px-2 py-1 border border-rule hover:border-zinc-400 transition-colors text-[0.72rem] sm:text-[0.75rem] rounded"
                               title="Preview Article on Live Site"
                             >

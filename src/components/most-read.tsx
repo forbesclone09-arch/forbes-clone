@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { SectionHeading } from "@/components/article-card";
-import { mostRead, type Article } from "@/data/content";
+import { mostRead, slugifyCategory, type Article } from "@/data/content";
 
 export function MostRead({ articles }: { articles?: Article[] } = {}) {
   const items = articles && articles.length > 0
@@ -22,8 +22,8 @@ export function MostRead({ articles }: { articles?: Article[] } = {}) {
         {items.map((item) => (
           <li key={item.rank}>
             <Link
-              to="/article/$slug"
-              params={{ slug: item.slug }}
+              to="/$category/$slug"
+              params={{ category: slugifyCategory(item.category), slug: item.slug }}
               className="group grid grid-cols-[26px_minmax(0,1fr)] items-baseline gap-3 py-4"
             >
               <span

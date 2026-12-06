@@ -22,6 +22,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ArticleSlugRouteImport } from './routes/article.$slug'
 import { Route as CategoryCategoryRouteImport } from './routes/category.$category'
+import { Route as CategorySlugRouteImport } from './routes/$category.$slug'
 import { Route as AuthorLoginRouteImport } from './routes/author-login'
 import { Route as AuthorDashboardRouteImport } from './routes/author-dashboard'
 import { Route as PrivateAdminLoginRouteImport } from './routes/private-admin-login'
@@ -92,6 +93,11 @@ const CategoryCategoryRoute = CategoryCategoryRouteImport.update({
   path: '/category/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CategorySlugRoute = CategorySlugRouteImport.update({
+  id: '/$category/$slug',
+  path: '/$category/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthorLoginRoute = AuthorLoginRouteImport.update({
   id: '/author-login',
   path: '/author-login',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/category/$category': typeof CategoryCategoryRoute
+  '/$category/$slug': typeof CategorySlugRoute
   '/author-login': typeof AuthorLoginRoute
   '/author-dashboard': typeof AuthorDashboardRoute
   '/private-admin-login': typeof PrivateAdminLoginRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/category/$category': typeof CategoryCategoryRoute
+  '/$category/$slug': typeof CategorySlugRoute
   '/author-login': typeof AuthorLoginRoute
   '/author-dashboard': typeof AuthorDashboardRoute
   '/private-admin-login': typeof PrivateAdminLoginRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/category/$category': typeof CategoryCategoryRoute
+  '/$category/$slug': typeof CategorySlugRoute
   '/author-login': typeof AuthorLoginRoute
   '/author-dashboard': typeof AuthorDashboardRoute
   '/private-admin-login': typeof PrivateAdminLoginRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/article/$slug'
     | '/category/$category'
+    | '/$category/$slug'
     | '/author-login'
     | '/author-dashboard'
     | '/private-admin-login'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/article/$slug'
     | '/category/$category'
+    | '/$category/$slug'
     | '/author-login'
     | '/author-dashboard'
     | '/private-admin-login'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/article/$slug'
     | '/category/$category'
+    | '/$category/$slug'
     | '/author-login'
     | '/author-dashboard'
     | '/private-admin-login'
@@ -245,6 +257,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ArticleSlugRoute: typeof ArticleSlugRoute
   CategoryCategoryRoute: typeof CategoryCategoryRoute
+  CategorySlugRoute: typeof CategorySlugRoute
   AuthorLoginRoute: typeof AuthorLoginRoute
   AuthorDashboardRoute: typeof AuthorDashboardRoute
   PrivateAdminLoginRoute: typeof PrivateAdminLoginRoute
@@ -344,6 +357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategoryCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$category/$slug': {
+      id: '/$category/$slug'
+      path: '/$category/$slug'
+      fullPath: '/$category/$slug'
+      preLoaderRoute: typeof CategorySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/author-login': {
       id: '/author-login'
       path: '/author-login'
@@ -389,6 +409,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ArticleSlugRoute: ArticleSlugRoute,
   CategoryCategoryRoute: CategoryCategoryRoute,
+  CategorySlugRoute: CategorySlugRoute,
   AuthorLoginRoute: AuthorLoginRoute,
   AuthorDashboardRoute: AuthorDashboardRoute,
   PrivateAdminLoginRoute: PrivateAdminLoginRoute,

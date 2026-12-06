@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Clock, BookOpen } from "lucide-react";
 
-import { featuredArticle, type Article } from "@/data/content";
+import { featuredArticle, slugifyCategory, type Article } from "@/data/content";
 
 // Full-bleed cover hero for landscape, or split editorial showcase for 3:4 magazine covers.
 export function FeaturedHero({ article }: { article?: Article } = {}) {
@@ -63,8 +63,8 @@ export function FeaturedHero({ article }: { article?: Article } = {}) {
                 className="headline mt-4 text-[2.2rem] text-white sm:text-[3rem] lg:text-[3.6rem] leading-[1.08]"
               >
                 <Link
-                  to="/article/$slug"
-                  params={{ slug: active.slug }}
+                  to="/$category/$slug"
+                  params={{ category: slugifyCategory(active.category), slug: active.slug }}
                   className="group transition-colors hover:text-zinc-200"
                 >
                   <span className="headline-link">{active.title}</span>
@@ -91,8 +91,8 @@ export function FeaturedHero({ article }: { article?: Article } = {}) {
 
               <div className="mt-8">
                 <Link
-                  to="/article/$slug"
-                  params={{ slug: active.slug }}
+                  to="/$category/$slug"
+                  params={{ category: slugifyCategory(active.category), slug: active.slug }}
                   className="inline-flex items-center gap-2 bg-red-600 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-red-700 hover:gap-3 shadow-lg"
                 >
                   Read Cover Story <ArrowRight className="size-4" />
@@ -103,8 +103,8 @@ export function FeaturedHero({ article }: { article?: Article } = {}) {
             {/* 3:4 Magazine Cover Container */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
               <Link
-                to="/article/$slug"
-                params={{ slug: active.slug }}
+                to="/$category/$slug"
+                params={{ category: slugifyCategory(active.category), slug: active.slug }}
                 className="group relative block w-full max-w-[380px] aspect-[3/4] overflow-hidden rounded-sm bg-zinc-900 shadow-2xl ring-1 ring-white/15 transition-transform duration-500 hover:scale-[1.02]"
               >
                 <img
@@ -162,8 +162,8 @@ export function FeaturedHero({ article }: { article?: Article } = {}) {
               className="headline mt-4 text-[2rem] text-hero-ink sm:text-[2.7rem] lg:text-[3.4rem]"
             >
               <Link
-                to="/article/$slug"
-                params={{ slug: active.slug }}
+                to="/$category/$slug"
+                params={{ category: slugifyCategory(active.category), slug: active.slug }}
                 className="group transition-colors hover:text-hero-ink-soft"
               >
                 <span className="headline-link">{active.title}</span>
@@ -192,8 +192,8 @@ export function FeaturedHero({ article }: { article?: Article } = {}) {
                 {active.readTime} min read
               </span>
               <Link
-                to="/article/$slug"
-                params={{ slug: active.slug }}
+                to="/$category/$slug"
+                params={{ category: slugifyCategory(active.category), slug: active.slug }}
                 className="ml-auto inline-flex items-center gap-1.5 text-[0.78rem] font-semibold tracking-[0.08em] text-hero-ink uppercase underline-offset-4 hover:underline"
               >
                 Read the full story

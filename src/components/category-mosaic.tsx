@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
-import { articlesByCategory, categoryFeatures, type Article, type CategoryName } from "@/data/content";
+import { articlesByCategory, categoryFeatures, slugifyCategory, type Article, type CategoryName } from "@/data/content";
 import { cn } from "@/lib/utils";
 
 function CoverStory({ article, lead = false }: { article: Article; lead?: boolean }) {
   return (
     <article className={cn("group relative isolate min-w-0 overflow-hidden bg-photo-scrim", lead ? "min-h-[360px] sm:min-h-[440px] lg:min-h-0" : "min-h-[230px] lg:min-h-0")}>
-      <Link to="/article/$slug" params={{ slug: article.slug }} className="relative flex h-full min-h-[inherit] items-end focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-hero-ink">
+      <Link to="/$category/$slug" params={{ category: slugifyCategory(article.category), slug: article.slug }} className="relative flex h-full min-h-[inherit] items-end focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-hero-ink">
         <img src={article.image} alt="" width={944} height={704} loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.025]" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-photo-scrim via-photo-scrim/35 to-transparent" />
         <div className={cn("w-full p-5 text-hero-ink", lead && "sm:p-7")}>
@@ -22,7 +22,7 @@ function CoverStory({ article, lead = false }: { article: Article; lead?: boolea
 function CompactStory({ article }: { article: Article }) {
   return (
     <article className="group min-w-0 border-b border-rule pb-6">
-      <Link to="/article/$slug" params={{ slug: article.slug }} className="grid grid-cols-[88px_minmax(0,1fr)] items-start gap-3">
+      <Link to="/$category/$slug" params={{ category: slugifyCategory(article.category), slug: article.slug }} className="grid grid-cols-[88px_minmax(0,1fr)] items-start gap-3">
         <img src={article.image} alt="" width={88} height={88} loading="lazy" className="aspect-square w-full object-cover" />
         <div className="min-w-0">
           <h3 className="font-display text-[1.125rem] font-medium leading-[1.2] transition-colors group-hover:text-brand">{article.title}</h3>

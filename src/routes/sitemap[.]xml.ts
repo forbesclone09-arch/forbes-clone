@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 
-import { allArticles, navCategories } from "@/data/content";
+import { allArticles, navCategories, slugifyCategory } from "@/data/content";
 import {
   isSitemapRouteIncluded,
   sitemapPathForLocation,
@@ -20,16 +20,16 @@ export const Route = createFileRoute("/sitemap.xml")({
         const router = await getRouterInstance();
         const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path }));
 
-        const articleRoute = router.routesById["/article/$slug"];
+        const articleRoute = router.routesById["/$category/$slug"];
         if (isSitemapRouteIncluded(articleRoute)) {
           for (const article of allArticles) {
             const location = router.buildLocation({
-              to: "/article/$slug",
-              params: { slug: article.slug },
+              to: "/$category/$slug",
+              params: { category: slugifyCategory(article.category), slug: article.slug },
               search: () => ({}),
               hash: "",
             });
-            const path = sitemapPathForLocation(router, location, "/article/$slug");
+            const path = sitemapPathForLocation(router, location, "/$category/$slug");
             if (path) entries.push({ path });
           }
         }
