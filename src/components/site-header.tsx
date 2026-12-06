@@ -204,7 +204,7 @@ export function SiteHeader() {
                   {navCategories.map((category) => <CategoryColumn key={category} category={category} />)}
                 </nav>
                 <aside className="border-t border-background/20 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-                  <h2 className="mb-4 text-base font-semibold">Editor&apos;s pick</h2>
+                  <h2 className="mb-4 text-base font-semibold">Editor&rsquo;s Pick</h2>
                   <Link to="/$category/$slug" params={{ category: slugifyCategory(featuredArticle.category), slug: featuredArticle.slug }} onClick={closeMenu} className="group block">
                     <img src={featuredArticle.image} alt="" className="aspect-[3/2] w-full object-cover" />
                     <span className="mt-4 block text-[0.68rem] font-semibold uppercase text-brand">{featuredArticle.category}</span>
