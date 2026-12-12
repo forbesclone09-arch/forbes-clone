@@ -1,6 +1,30 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Clock, Facebook, Linkedin, Twitter } from "lucide-react";
+import { ArrowLeft, BookOpen, Clock } from "lucide-react";
+
+function FacebookShareIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M22 0H2C.9 0 0 .9 0 2v20c0 1.1.9 2 2 2h10.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24H22c1.1 0 2-.9 2-2V2c0-1.1-.9-2-2-2z" />
+    </svg>
+  );
+}
+
+function LinkedInShareIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22 0H2C.9 0 0 .9 0 2v20c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V2c0-1.1-.9-2-2-2z" />
+    </svg>
+  );
+}
+
+function TwitterShareIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M23.953 4.57a10 10 0 0 1-2.825.775 4.958 4.958 0 0 0 2.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 0 0-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 0 0-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 0 1-2.228-.616v.06a4.923 4.923 0 0 0 3.946 4.827 4.996 4.996 0 0 1-2.212.085 4.936 4.936 0 0 0 4.604 3.417 9.867 9.867 0 0 1-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 0 0 7.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0 0 24 4.59z" />
+    </svg>
+  );
+}
 
 import { ArticleCard, CategoryKicker } from "@/components/article-card";
 import { allArticles, siteName, slugifyCategory, type Author } from "@/data/content";
@@ -230,34 +254,35 @@ function ArticlePage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-3.5">
-            <a
-              href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Share this story on Facebook"
-              className="inline-flex text-foreground/75 transition-all duration-200 hover:-translate-y-0.5 hover:text-brand"
-            >
-              <Facebook className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Share this story on LinkedIn"
-              className="inline-flex text-foreground/75 transition-all duration-200 hover:-translate-y-0.5 hover:text-brand"
-            >
-              <Linkedin className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Share this story on X"
-              className="inline-flex text-foreground/75 transition-all duration-200 hover:-translate-y-0.5 hover:text-brand"
-            >
-              <Twitter className="h-4 w-4" aria-hidden="true" />
-            </a>
+          <div className="flex items-center gap-5">
+            {[
+              {
+                href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+                label: "Share this story on Facebook",
+                Icon: FacebookShareIcon,
+              },
+              {
+                href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+                label: "Share this story on LinkedIn",
+                Icon: LinkedInShareIcon,
+              },
+              {
+                href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
+                label: "Share this story on X",
+                Icon: TwitterShareIcon,
+              },
+            ].map(({ href, label, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={label}
+                className="inline-flex text-[#737373] transition-all duration-200 hover:-translate-y-0.5 hover:text-brand"
+              >
+                <Icon className="h-[18px] w-[18px]" />
+              </a>
+            ))}
           </div>
         </div>
 

@@ -95,7 +95,7 @@ function HomePage() {
         <section aria-label="Recent news" className="mt-16">
           <div className="grid gap-x-10 gap-y-12 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <SectionHeading title="Recent News" kicker="Updated hourly" />
+              <SectionHeading title="Recent News" />
               <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2">
                 {displayRecent.map((article) => (
                   <ArticleCard key={article.slug} article={article} />
