@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { extractTopicsFromArticle } from "@/lib/topics";
 
 export type Status = "Published" | "In review" | "Draft";
 export const statuses: Status[] = ["Published", "In review", "Draft"];
@@ -16,6 +17,7 @@ export interface ArticleRow {
   readTime: number;
   image: string;
   body: any[];
+  topics?: string[];
   views: number;
   deleted_at?: string | null;
   aspect_ratio?: string;
@@ -73,6 +75,7 @@ export function mapArticleRows(rows: any[]): ArticleRow[] {
     readTime: parseInt(row.read_time) || 5,
     image: row.image_url,
     body: row.body,
+    topics: extractTopicsFromArticle(row.body, row.topics),
     views: row.views || 0,
     deleted_at: row.deleted_at || null,
     aspect_ratio: row.aspect_ratio || (row.category === "Cover Feature" || row.is_cover ? "3:4" : undefined),

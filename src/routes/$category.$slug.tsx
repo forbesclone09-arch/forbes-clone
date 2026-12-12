@@ -7,9 +7,11 @@ import iconLinkedin from "@/assets/icon-linkedin.png";
 import iconTwitter from "@/assets/icon-twitter.png";
 
 import { CategoryKicker } from "@/components/article-card";
+import { ArticleTopics } from "@/components/article-topics";
 import { allArticles, siteName, slugifyCategory, type Author } from "@/data/content";
 import { getBody } from "@/data/article-body";
 import { supabase } from "@/lib/supabase";
+import { extractTopicsFromArticle, stripTopicsBlock } from "@/lib/topics";
 
 type RelatedArticle = {
   slug: string;
@@ -102,7 +104,8 @@ export const Route = createFileRoute("/$category/$slug")({
         }),
         readTime: parseInt(row.read_time) || 5,
         image: row.image_url,
-        body: row.body, // Array of paragraphs from DB
+        body: stripTopicsBlock(row.body), // Array of paragraphs from DB
+        topics: extractTopicsFromArticle(row.body, row.topics),
         aspect_ratio:
           row.aspect_ratio ||
           (row.category === "Cover Feature" || row.is_cover ? "3:4" : undefined),
@@ -145,6 +148,7 @@ export const Route = createFileRoute("/$category/$slug")({
         body: fallback?.paragraphs
           ? fallback.paragraphs.map((content) => ({ type: "paragraph", content }))
           : [{ type: "paragraph", content: staticArticle.deck }],
+        topics: (staticArticle as any).topics || [],
       };
       const related = await loadRelatedArticles(staticArticle.slug);
       return { article, related };
@@ -359,6 +363,7 @@ function ArticlePage() {
         <div className="lg:col-span-8">
           <div className="mt-6 space-y-6">
             {bodyBlocks.map((block: any, idx: number) => {
+              if (block?.type === "topics") return null;
               const content =
                 typeof block === "string" ? block : block?.content || "";
               if (!content) return null;
@@ -386,6 +391,8 @@ function ArticlePage() {
               );
             })}
           </div>
+
+          <ArticleTopics topics={article.topics} className="mt-10" />
         </div>
 
         <aside className="lg:col-span-4">

@@ -27,9 +27,17 @@ import {
   Trash2,
   RotateCcw,
   Calendar,
+  Tag,
 } from "lucide-react";
+import { ArticleTopics } from "@/components/article-topics";
 import { navCategories, siteName } from "@/data/content";
 import { supabase } from "@/lib/supabase";
+import {
+  attachTopicsToBody,
+  extractTopicsFromArticle,
+  mergeTopics,
+  stripTopicsBlock,
+} from "@/lib/topics";
 
 function toDateInputValue(isoOrDate?: string | null): string {
   const parsed = isoOrDate ? new Date(isoOrDate) : new Date();
@@ -60,16 +68,31 @@ export function Editor({
   const [category, setCategory] = useState(initialArticle?.category || "Business");
   const initialPublishDate = toDateInputValue(initialArticle?.published_at);
   const [publishDate, setPublishDate] = useState<string>(initialPublishDate);
+  const [topics, setTopics] = useState<string[]>(() =>
+    extractTopicsFromArticle(initialArticle?.body, initialArticle?.topics),
+  );
+  const [topicInput, setTopicInput] = useState("");
   // Handle content body safely whether array, string, or undefined
+  const cleanInitialBody = stripTopicsBlock(initialArticle?.body);
   const initialBodyText = initialArticle?.body 
     ? Array.isArray(initialArticle.body)
-      ? initialArticle.body.map((b: any) => (typeof b === "string" ? b : b?.content || "")).join("\n\n")
+      ? cleanInitialBody.map((b: any) => (typeof b === "string" ? b : b?.content || "")).join("\n\n")
       : typeof initialArticle.body === "string"
       ? initialArticle.body
       : ""
     : "";
   const [content, setContent] = useState(initialBodyText);
   const [saved, setSaved] = useState("");
+
+  const handleAddTopics = () => {
+    if (!topicInput.trim()) return;
+    setTopics((prev) => mergeTopics(prev, topicInput));
+    setTopicInput("");
+  };
+
+  const handleRemoveTopic = (topicToRemove: string) => {
+    setTopics((prev) => prev.filter((t) => t !== topicToRemove));
+  };
 
   // Cover image states
   const [imageUrl, setImageUrl] = useState<string>(initialArticle?.image || "");
@@ -444,12 +467,19 @@ export async function initializeComputeSovereignty(region: "eu-central") {
       resolvedPublishedAt = `${publishDate}T12:00:00.000Z`;
     }
 
+    const finalTopics = mergeTopics(topics, topicInput);
+    if (topicInput.trim()) {
+      setTopics(finalTopics);
+      setTopicInput("");
+    }
+    const bodyWithTopics = attachTopicsToBody(paragraphs, finalTopics);
+
     const articleData: any = {
       slug,
       title: trimmedTitle,
       excerpt: excerpt.trim(),
       category: category || "Business",
-      body: paragraphs,
+      body: bodyWithTopics,
       image_url: imageUrl || initialArticle?.image || "https://images.unsplash.com/photo-1553729459-efe14ef6055d?auto=format&fit=crop&q=80",
       image_alt: trimmedTitle || "Article Image",
       author: authorName,
@@ -746,10 +776,16 @@ export async function initializeComputeSovereignty(region: "eu-central") {
             </div>
             <div className="p-8 min-h-[480px] max-h-[750px] overflow-y-auto">
               {content.trim() ? (
-                <div
-                  className="article-prose max-w-none"
-                  dangerouslySetInnerHTML={{ __html: content }}
-                />
+                <>
+                  <div
+                    className="article-prose max-w-none"
+                    dangerouslySetInnerHTML={{ __html: content }}
+                  />
+                  <ArticleTopics
+                    topics={mergeTopics(topics, topicInput)}
+                    className="mt-10"
+                  />
+                </>
               ) : (
                 <div className="py-24 text-center text-ink-soft">
                   <FileCode className="mx-auto h-10 w-10 opacity-30 mb-3" />
@@ -814,6 +850,60 @@ export async function initializeComputeSovereignty(region: "eu-central") {
               Set a past date to backdate this story.
             </span>
           </label>
+          <div className="mt-4">
+            <label className="block text-[0.8rem] font-semibold">
+              <span className="inline-flex items-center gap-1.5">
+                <Tag className="h-3.5 w-3.5 text-ink-soft" aria-hidden="true" />
+                Topics
+              </span>
+              <div className="mt-2 flex gap-1.5">
+                <input
+                  type="text"
+                  value={topicInput}
+                  onChange={(e) => setTopicInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === ",") {
+                      e.preventDefault();
+                      handleAddTopics();
+                    }
+                  }}
+                  placeholder="e.g. Africa, Bill Gates, Elon Musk"
+                  className="min-w-0 flex-1 border border-rule bg-background px-3 py-2 text-[0.85rem] font-normal outline-none focus:border-foreground"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddTopics}
+                  disabled={!topicInput.trim()}
+                  className="shrink-0 border border-rule bg-secondary/50 px-3 py-2 text-[0.72rem] font-semibold uppercase tracking-wider hover:bg-foreground hover:text-background disabled:opacity-40 cursor-pointer"
+                >
+                  Add
+                </button>
+              </div>
+            </label>
+            {topics.length > 0 && (
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {topics.map((topic) => (
+                  <span
+                    key={topic}
+                    className="inline-flex items-center gap-1 border border-rule bg-secondary/40 px-2 py-0.5 text-[0.75rem] text-foreground"
+                  >
+                    <span>{topic}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTopic(topic)}
+                      aria-label={`Remove topic ${topic}`}
+                      className="text-ink-soft hover:text-brand cursor-pointer"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            <p className="mt-1.5 text-[0.72rem] text-ink-soft">
+              Press Enter or separate with commas. Shown in the Topics bar below the story.
+            </p>
+          </div>
           <div className="mt-5 grid grid-cols-2 gap-2">
             <button
               onClick={handleSave}
