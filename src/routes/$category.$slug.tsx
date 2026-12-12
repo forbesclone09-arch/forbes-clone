@@ -6,10 +6,58 @@ import iconFacebook from "@/assets/icon-facebook.png";
 import iconLinkedin from "@/assets/icon-linkedin.png";
 import iconTwitter from "@/assets/icon-twitter.png";
 
-import { ArticleCard, CategoryKicker } from "@/components/article-card";
+import { CategoryKicker } from "@/components/article-card";
 import { allArticles, siteName, slugifyCategory, type Author } from "@/data/content";
 import { getBody } from "@/data/article-body";
 import { supabase } from "@/lib/supabase";
+
+type RelatedArticle = {
+  slug: string;
+  title: string;
+  category: string;
+  authorName: string;
+  image: string;
+};
+
+async function loadRelatedArticles(currentSlug: string): Promise<RelatedArticle[]> {
+  const { data } = await supabase
+    .from("articles")
+    .select("slug, title, category, author, image_url, deleted_at")
+    .neq("slug", currentSlug)
+    .order("published_at", { ascending: false })
+    .limit(8);
+
+  const items: RelatedArticle[] = [];
+  const seen = new Set<string>([currentSlug]);
+
+  for (const row of data || []) {
+    if (row.deleted_at || seen.has(row.slug)) continue;
+    seen.add(row.slug);
+    items.push({
+      slug: row.slug,
+      title: row.title,
+      category: row.category,
+      authorName: row.author,
+      image: row.image_url,
+    });
+    if (items.length >= 4) return items;
+  }
+
+  for (const fallback of allArticles) {
+    if (seen.has(fallback.slug)) continue;
+    seen.add(fallback.slug);
+    items.push({
+      slug: fallback.slug,
+      title: fallback.title,
+      category: fallback.category,
+      authorName: fallback.author.name,
+      image: fallback.image,
+    });
+    if (items.length >= 4) break;
+  }
+
+  return items;
+}
 
 export const Route = createFileRoute("/$category/$slug")({
   staticData: { sitemap: true },
@@ -60,7 +108,8 @@ export const Route = createFileRoute("/$category/$slug")({
           (row.category === "Cover Feature" || row.is_cover ? "3:4" : undefined),
         is_cover: !!(row.is_cover || row.category === "Cover Feature"),
       };
-      return { article };
+      const related = await loadRelatedArticles(row.slug);
+      return { article, related };
     }
 
     // 2. Graceful fallback for built-in template articles
@@ -97,7 +146,8 @@ export const Route = createFileRoute("/$category/$slug")({
           ? fallback.paragraphs.map((content) => ({ type: "paragraph", content }))
           : [{ type: "paragraph", content: staticArticle.deck }],
       };
-      return { article };
+      const related = await loadRelatedArticles(staticArticle.slug);
+      return { article, related };
     }
 
     throw notFound();
@@ -159,7 +209,7 @@ function AuthorBadge({ author }: { author: Author & { avatar?: string } }) {
 }
 
 function ArticlePage() {
-  const { article } = Route.useLoaderData();
+  const { article, related } = Route.useLoaderData();
   const bodyBlocks = article.body || [];
   const [shareUrl, setShareUrl] = useState(
     `https://premium-publish-pro.vercel.app/${slugifyCategory(article.category)}/${article.slug}`,
@@ -188,9 +238,6 @@ function ArticlePage() {
   };
 
   const isCoverStyle = isExplicitCover || isPortrait;
-
-  // To avoid loading another query just for related, we can just omit them or load them simply
-  const related: any[] = [];
 
   return (
     <article className="mx-auto w-full max-w-[1240px] px-5 pb-4 sm:px-8">
@@ -343,12 +390,37 @@ function ArticlePage() {
 
         <aside className="lg:col-span-4">
           <div className="border-t-2 border-foreground pt-4">
-            <h2 className="headline text-[1.2rem] text-foreground">
-              More in {article.category}
+            <h2 className="headline text-[1.35rem] text-foreground">
+              More in {siteName}
             </h2>
-            <div className="mt-6 space-y-8">
+            <div className="mt-4 divide-y divide-rule">
               {related.map((item) => (
-                <ArticleCard key={item.slug} article={item} />
+                <Link
+                  key={item.slug}
+                  to="/$category/$slug"
+                  params={{
+                    category: slugifyCategory(item.category),
+                    slug: item.slug,
+                  }}
+                  className="group flex items-start gap-4 py-5 first:pt-2"
+                >
+                  <div className="h-[84px] w-[96px] shrink-0 overflow-hidden bg-paper">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="headline line-clamp-3 text-[1.02rem] leading-[1.3] text-foreground transition-colors group-hover:text-brand">
+                      <span className="headline-link">{item.title}</span>
+                    </h3>
+                    <p className="mt-2 text-[0.8rem] text-ink-soft">
+                      By {item.authorName}
+                    </p>
+                  </div>
+                </Link>
               ))}
             </div>
           </div>
